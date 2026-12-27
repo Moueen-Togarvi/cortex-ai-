@@ -245,8 +245,8 @@ function evaluateCondition(
       return Number(left) < Number(right);
     }
 
-    // Default: truthy check
-    return Boolean(eval(expr));
+    // Default: truthy check (no eval: it would run arbitrary code on the server)
+    return !["", "false", "0", "null", "undefined"].includes(expr.trim().toLowerCase());
   } catch {
     // If condition evaluation fails, default to true branch
     return true;
@@ -299,7 +299,11 @@ function executeCodeNode(
   const code = (node.data.code as string) ?? "return 'No code provided';";
   const context = { ...inputs };
 
-  // Safe code execution with limited scope
+  // This runs arbitrary JavaScript with full server access, so it is opt-in.
+  if (process.env.ALLOW_WORKFLOW_CODE !== "true") {
+    throw new Error("Code nodes are disabled on this server");
+  }
+
   try {
     // Create a function with input variables as parameters
     const inputVars = Object.entries(context).map(([k]) => k);

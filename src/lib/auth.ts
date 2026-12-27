@@ -54,10 +54,12 @@ export async function getAuthUser(authHeader: string | null) {
 
 // Seed default admin user if none exists (call on app startup)
 export async function seedDefaultUser() {
-  const existing = await db.user.findFirst();
+  const existing = await db.user.findFirst({ where: { password: { not: null } } });
   if (existing) return;
-  const adminEmail = process.env.DEFAULT_ADMIN_EMAIL || "admin@aiplatform.com";
-  const adminPassword = process.env.DEFAULT_ADMIN_PASSWORD || "admin123";
+  // Never create an admin with a guessable password
+  const adminEmail = process.env.DEFAULT_ADMIN_EMAIL;
+  const adminPassword = process.env.DEFAULT_ADMIN_PASSWORD;
+  if (!adminEmail || !adminPassword) return;
   const hashedPassword = await hashPassword(adminPassword);
   await db.user.create({
     data: {

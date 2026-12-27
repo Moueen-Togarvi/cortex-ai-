@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { comparePassword, generateToken } from "@/lib/auth";
+import { comparePassword, generateToken, seedDefaultUser } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 
 // POST /api/auth/login — Authenticate user and return JWT
@@ -15,6 +15,8 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
+
+    await seedDefaultUser();
 
     const user = await db.user.findUnique({ where: { email } });
 

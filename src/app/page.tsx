@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useNavigationStore, type PageId } from "@/store/navigationStore";
+import { useAuthStore, useNavigationStore, type PageId } from "@/store/navigationStore";
 import { AppShell } from "@/components/layout/AppShell";
 import LoginPage from "@/components/pages/LoginPage";
 import RegisterPage from "@/components/pages/RegisterPage";
@@ -78,9 +78,21 @@ function PageRouter() {
 export default function Home() {
   const { activePage } = useNavigationStore();
   const isAuthPage = authPages.includes(activePage);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  // The session lives in the browser, so wait until mounted before deciding
+  const mounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  if (!mounted) return null;
 
   if (isAuthPage) {
     return <PageRouter />;
+  }
+
+  if (!isAuthenticated) {
+    return <LoginPage />;
   }
 
   return (

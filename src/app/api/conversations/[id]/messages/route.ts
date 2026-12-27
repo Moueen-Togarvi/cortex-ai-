@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { estimateTokens, estimateCost, getModelById } from "@/lib/llm";
 import ZAI from "z-ai-web-dev-sdk";
+import { createZAI } from "@/lib/zai";
 
 // POST /api/conversations/[id]/messages — Send a message and get AI response
 export async function POST(
@@ -71,7 +72,7 @@ export async function POST(
     ];
 
     // 6. Call the real LLM via z-ai-web-dev-sdk
-    const zai = await ZAI.create();
+    const zai = await createZAI();
     const completion = await zai.chat.completions.create({
       messages: sdkMessages,
       thinking: { type: "disabled" },

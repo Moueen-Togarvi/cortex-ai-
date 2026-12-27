@@ -4,6 +4,7 @@ import { estimateTokens, estimateCost } from "@/lib/llm";
 import { recordTrace } from "@/lib/tracing";
 import { evaluateGuardrails } from "@/lib/guardrails";
 import ZAI from "z-ai-web-dev-sdk";
+import { createZAI } from "@/lib/zai";
 
 // POST /api/conversations/[id]/messages/stream — SSE streaming endpoint for chat
 export async function POST(
@@ -91,7 +92,7 @@ export async function POST(
           } catch { /* non-blocking */ }
 
           // Call the real LLM via z-ai-web-dev-sdk
-          const zai = await ZAI.create();
+          const zai = await createZAI();
           const completion = await zai.chat.completions.create({
             messages: sdkMessages,
             thinking: { type: "disabled" },

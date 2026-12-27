@@ -5,6 +5,13 @@ import { logAudit } from "@/lib/audit";
 
 // POST /api/auth/register — Register a new user
 export async function POST(request: NextRequest) {
+  if (process.env.ALLOW_REGISTRATION !== "true") {
+    return NextResponse.json(
+      { error: "Sign-up is turned off. Ask your administrator for an account." },
+      { status: 403 },
+    );
+  }
+
   try {
     const body = await request.json();
     const { email, password, name } = body as {

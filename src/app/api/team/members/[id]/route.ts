@@ -8,7 +8,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     if (!role || !["admin", "editor", "viewer"].includes(role)) {
       return NextResponse.json({ error: "Invalid role" }, { status: 400 });
     }
-    const updated = await db.user.update({ where: { id }, data: { role } });
+    const updated = await db.user.update({ where: { id }, data: { role }, select: { id: true, email: true, name: true, role: true } });
     return NextResponse.json(updated);
   } catch (error) {
     return NextResponse.json({ error: "Failed to update role" }, { status: 500 });

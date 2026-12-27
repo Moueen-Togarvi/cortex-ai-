@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
+
 import { useState, useEffect, useCallback } from "react";
 import {
   Shield,
@@ -466,7 +468,7 @@ export default function GuardrailsPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/guardrails/policies");
+      const res = await apiFetch("/api/guardrails/policies");
       if (!res.ok) throw new Error(`Failed to fetch policies: ${res.status}`);
       const data = await res.json();
       setPolicies(Array.isArray(data) ? data : data.policies ?? []);
@@ -484,7 +486,7 @@ export default function GuardrailsPage() {
   // Toggle policy enabled
   const handleToggle = async (policy: GuardrailPolicy) => {
     try {
-      const res = await fetch(`/api/guardrails/policies/${policy.id}`, {
+      const res = await apiFetch(`/api/guardrails/policies/${policy.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ enabled: !policy.enabled }),
@@ -502,7 +504,7 @@ export default function GuardrailsPage() {
   // Delete policy
   const handleDelete = async (policy: GuardrailPolicy) => {
     try {
-      const res = await fetch(`/api/guardrails/policies/${policy.id}`, {
+      const res = await apiFetch(`/api/guardrails/policies/${policy.id}`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Failed to delete policy");
@@ -522,7 +524,7 @@ export default function GuardrailsPage() {
         description: data.description || undefined,
       };
       if (editingPolicy) {
-        const res = await fetch(`/api/guardrails/policies/${editingPolicy.id}`, {
+        const res = await apiFetch(`/api/guardrails/policies/${editingPolicy.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -530,7 +532,7 @@ export default function GuardrailsPage() {
         if (!res.ok) throw new Error("Failed to update policy");
         toast.success(`Policy "${data.name}" updated`);
       } else {
-        const res = await fetch("/api/guardrails/policies", {
+        const res = await apiFetch("/api/guardrails/policies", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -555,7 +557,7 @@ export default function GuardrailsPage() {
     setEvalResults(null);
     setEvalPassed(null);
     try {
-      const res = await fetch("/api/guardrails/evaluate", {
+      const res = await apiFetch("/api/guardrails/evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: testInput, scope: testScope }),

@@ -1,3 +1,4 @@
+import { useAuthStore } from "@/store/navigationStore";
 // Shared API client for frontend-backend communication
 
 const BASE = "/api";
@@ -23,7 +24,8 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(err.message || `API Error ${res.status}`);
+    if (res.status === 401 && !path.startsWith("/auth/")) useAuthStore.getState().clearAuth();
+    throw new Error(err.error || err.message || `API Error ${res.status}`);
   }
   return res.json();
 }
@@ -46,7 +48,7 @@ export async function streamRequest(
 ): Promise<void> {
   const res = await fetch(`${BASE}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...getAuthHeaders() },
     body: JSON.stringify(body),
   });
 
@@ -276,3 +278,7 @@ export const api = {
   evaluateGuardrails: (text: string, scope?: string) =>
     request<Record<string, unknown>>("/guardrails/evaluate", { method: "POST", body: JSON.stringify({ text, scope }) }),
 };
+// fetch() with the sign-in token attached
+export function apiFetch(url: string, init: RequestInit = {}) {
+  return fetch(url, { ...init, headers: { ...getAuthHeaders(), ...init.headers } });
+}

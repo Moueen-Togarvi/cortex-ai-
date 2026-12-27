@@ -3,6 +3,7 @@
 // Uses z-ai-web-dev-sdk for LLM calls
 
 import ZAI from "z-ai-web-dev-sdk";
+import { createZAI } from "@/lib/zai";
 import { getToolById, toolRegistry, type ToolDefinition } from "./tools";
 import { estimateTokens } from "./llm";
 
@@ -168,7 +169,7 @@ export async function executeAgent(
   const steps: ReasoningStep[] = [];
   const toolCallResults: AgentExecuteResult["toolCalls"] = [];
   let totalTokens = 0;
-  const zai = await ZAI.create();
+  const zai = await createZAI();
 
   // Build tool definitions
   const tools = toolIds
@@ -372,7 +373,7 @@ When you have enough information to answer the user, provide your final response
 export async function simpleChat(
   messages: Array<{ role: string; content: string }>,
 ): Promise<string> {
-  const zai = await ZAI.create();
+  const zai = await createZAI();
   const response = await callLLM(zai, messages);
   return response;
 }

@@ -44,7 +44,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { useNavigationStore, type PageId } from "@/store/navigationStore";
+import { useAuthStore, useNavigationStore, type PageId } from "@/store/navigationStore";
 import { mockUser } from "@/lib/mock-data";
 
 const mainNav: { id: PageId; label: string; icon: React.ElementType }[] = [
@@ -222,7 +222,10 @@ export function AppSidebar() {
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onClick={() => setActivePage("login")}
+                  onClick={() => {
+                    useAuthStore.getState().clearAuth();
+                    setActivePage("login");
+                  }}
                   className="text-destructive"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
