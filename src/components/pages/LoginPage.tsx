@@ -21,6 +21,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { useNavigationStore, useAuthStore } from "@/store/navigationStore";
 import { api } from "@/lib/api";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/lib/demo-accounts";
 
 const features = [
   {
@@ -69,7 +70,15 @@ export default function LoginPage() {
   const { setActivePage } = useNavigationStore();
   const { setAuth } = useAuthStore();
 
-  const handleSignIn = async () => {
+  const handleSignIn = () => signIn(email, password);
+
+  const signInAsDemo = (demoEmail: string) => {
+    setEmail(demoEmail);
+    setPassword(DEMO_PASSWORD);
+    return signIn(demoEmail, DEMO_PASSWORD);
+  };
+
+  const signIn = async (email: string, password: string) => {
     setIsLoading(true);
     setError("");
 
@@ -275,6 +284,27 @@ export default function LoginPage() {
                 "Sign In"
               )}
             </Button>
+
+            {DEMO_PASSWORD && (
+              <div className="space-y-3">
+                <p className="text-center text-sm text-muted-foreground">
+                  Or sign in with a demo account
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {DEMO_ACCOUNTS.map((account) => (
+                    <Button
+                      key={account.email}
+                      variant="outline"
+                      className="h-11 text-sm"
+                      disabled={isLoading}
+                      onClick={() => signInAsDemo(account.email)}
+                    >
+                      As {account.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Separator */}
             <div className="relative flex items-center gap-4">

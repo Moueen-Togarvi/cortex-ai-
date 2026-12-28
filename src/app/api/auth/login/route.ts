@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { comparePassword, generateToken, seedDefaultUser } from "@/lib/auth";
+import { comparePassword, ensureDemoAccount, generateToken, seedDefaultUser } from "@/lib/auth";
+import { DEMO_PASSWORD } from "@/lib/demo-accounts";
 import { logAudit } from "@/lib/audit";
 
 // POST /api/auth/login — Authenticate user and return JWT
@@ -16,7 +17,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (!DEMO_PASSWORD && email.endsWith("@demo.local")) {
+      return NextResponse.json(
+        { error: "Invalid credentials" },
+        { status: 401 },
+      );
+    }
+
     await seedDefaultUser();
+    await ensureDemoAccount(email, password);
 
     const user = await db.user.findUnique({ where: { email } });
 

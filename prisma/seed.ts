@@ -1,19 +1,22 @@
 import { PrismaClient } from "@prisma/client";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../src/lib/demo-accounts";
 
 const db = new PrismaClient();
 
 async function seed() {
+  // Runs on every Vercel build, so it must never touch a database that is in use.
+  if (!DEMO_PASSWORD || (await db.knowledgeBase.count()) > 0) {
+    console.log("Demo sign-in is off or data already exists, so nothing was seeded.");
+    return;
+  }
   console.log("Seeding database...");
 
-  // Create default user
+  // The sample data belongs to the demo admin; the login route sets its password
+  const { email, name, role } = DEMO_ACCOUNTS[0];
   const user = await db.user.upsert({
-    where: { email: "admin@aiplatform.com" },
+    where: { email },
     update: {},
-    create: {
-      email: "admin@aiplatform.com",
-      name: "Ahmed Khan",
-      role: "admin",
-    },
+    create: { email, name, role },
   });
   console.log(`User: ${user.email}`);
 

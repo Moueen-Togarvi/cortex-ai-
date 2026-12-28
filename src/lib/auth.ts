@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { db } from "./db";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "./demo-accounts";
 
 const JWT_SECRET = process.env.JWT_SECRET || (
   process.env.NODE_ENV === "production"
@@ -52,9 +53,25 @@ export async function getAuthUser(authHeader: string | null) {
   return user;
 }
 
-// Seed default admin user if none exists (call on app startup)
+// Create or restore a demo account when it is used with the demo password
+export async function ensureDemoAccount(email: string, password: string) {
+  const demo = DEMO_ACCOUNTS.find((a) => a.email === email);
+  if (!demo || !DEMO_PASSWORD || password !== DEMO_PASSWORD) return;
+  const existing = await db.user.findUnique({ where: { email } });
+  if (existing?.password && existing.role === demo.role && (await comparePassword(password, existing.password))) return;
+  const account = { password: await hashPassword(password), role: demo.role };
+  await db.user.upsert({
+    where: { email },
+    update: account,
+    create: { ...account, email, name: demo.name },
+  });
+}
+
+// Seed default admin user if there are none besides the demo accounts
 export async function seedDefaultUser() {
-  const existing = await db.user.findFirst({ where: { password: { not: null } } });
+  const existing = await db.user.findFirst({
+    where: { password: { not: null }, NOT: { email: { endsWith: "@demo.local" } } },
+  });
   if (existing) return;
   // Never create an admin with a guessable password
   const adminEmail = process.env.DEFAULT_ADMIN_EMAIL;
